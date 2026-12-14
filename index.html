@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskEarn Pro — আর্নিং ও অ্যাফিলিয়েট ড্যাশবোর্ড</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .topbar {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; color: #60a5fa; display: flex; align-items: center; gap: 8px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      padding: 9px 15px; border: none; border-radius: 8px; cursor: pointer;
+      font-weight: 600; font-size: 0.9rem; transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--card-2); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .auth-box {
+      max-width: 420px; margin: 40px auto; background: var(--card);
+      padding: 28px; border-radius: 14px; border: 1px solid var(--border);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+    .auth-box h2 { margin-bottom: 6px; font-size: 1.4rem; }
+    .auth-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: #cbd5e1; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.95rem;
+    }
+    .auth-links { display: flex; justify-content: space-between; margin-top: 14px; font-size: 0.85rem; }
+    .auth-links a { color: #60a5fa; text-decoration: none; cursor: pointer; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--card); padding: 18px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .stat-card .label { color: var(--muted); font-size: 0.85rem; }
+    .stat-card .value { font-size: 1.7rem; font-weight: 700; margin-top: 6px; color: #fff; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .panel { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; }
+    .panel h3 { margin-bottom: 14px; font-size: 1.15rem; }
+
+    .offer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .offer-card { background: var(--card-2); padding: 16px; border-radius: 10px; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
+    .offer-badge { display: inline-block; background: rgba(16,185,129,0.15); color: #34d399; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; margin-bottom: 8px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .status-pending { color: var(--warning); font-weight: 700; }
+    .status-paid { color: var(--success); font-weight: 700; }
+    .status-rejected { color: var(--danger); font-weight: 700; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none;
+      align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal { background: var(--card); padding: 24px; border-radius: 12px; width: 100%; max-width: 400px; border: 1px solid var(--border); }
+    .hidden { display: none !important; }
+    .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 0.88rem; }
+    .alert-info { background: rgba(59,130,246,0.15); border: 1px solid #3b82f6; color: #93c5fd; }
+    .alert-success { background: rgba(16,185,129,0.15); border: 1px solid #10b981; color: #6ee7b7; }
+    .alert-danger { background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5; }
+    .ref-box { display: flex; gap: 8px; margin-top: 8px; }
+    .ref-box input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: #93c5fd; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">💼 TaskEarn Pro</div>
+    <div class="top-actions">
+      <span id="navUserEmail" style="font-size:0.85rem; color:#94a3b8;"></span>
+      <button id="logoutBtn" class="btn btn-outline btn-sm hidden" onclick="logoutAll()">লগআউট</button>
+      <!-- Corner Admin Login Profile Button -->
+      <button id="cornerAdminBtn" class="btn btn-warning btn-sm" onclick="openAdminModal()">👤 অ্যাডমিন লগইন</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="globalAlert" class="alert hidden"></div>
+
+    <!-- 1. USER AUTHENTICATION SECTION -->
+    <div id="authSection">
+      <!-- Login Form -->
+      <div id="loginBox" class="auth-box">
+        <h2>ইউজার লগইন</h2>
+        <p>আপনার জিমেইল এবং পাসওয়ার্ড দিয়ে ড্যাশবোর্ডে প্রবেশ করুন</p>
+        <div class="form-group">
+          <label>জিমেইল (Gmail)</label>
+          <input type="email" id="loginEmail" placeholder="example@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label>পাসওয়ার্ড</label>
+          <input type="password" id="loginPass" placeholder="••••••••" />
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="handleUserLogin()">লগইন করুন</button>
+        <div class="auth-links">
+          <a onclick="switchAuth('signup')">নিউ অ্যাকাউন্ট তৈরি করুন</a>
+          <a onclick="switchAuth('forgot')">ফরগেট পাসওয়ার্ড?</a>
+        </div>
+      </div>
+
+      <!-- Signup Form -->
+      <div id="signupBox" class="auth-box hidden">
+        <h2>নিউ অ্যাকাউন্ট তৈরি করুন</h2>
+        <p>কাজ শুরু করতে আপনার তথ্য দিয়ে রেজিস্ট্রেশন করুন</p>
+        <div class="form-group">
+          <label>আপনার নাম</label>
+          <input type="text" id="regName" placeholder="পূর্ণ নাম লিখুন" />
+        </div>
+        <div class="form-group">
+          <label>জিমেইল (Gmail)</label>
+          <input type="email" id="regEmail" placeholder="example@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label>নতুন পাসওয়ার্ড</label>
+          <input type="password" id="regPass" placeholder="পাসওয়ার্ড দিন" />
+        </div>
+        <button class="btn btn-success" style="width:100%" onclick="handleSignup()">অ্যাকাউন্ট খুলুন</button>
+        <div class="auth-links">
+          <a onclick="switchAuth('login')">আগে থেকেই অ্যাকাউন্ট আছে? লগইন</a>
+        </div>
+      </div>
+
+      <!-- Forgot Password Form -->
+      <div id="forgotBox" class="auth-box hidden">
+        <h2>ফরগেট পাসওয়ার্ড</h2>
+        <p>আপনার নিবন্ধিত জিমেইল দিন এবং নতুন পাসওয়ার্ড সেট করুন</p>
+        <div class="form-group">
+          <label>নিবন্ধিত জিমেইল</label>
+          <input type="email" id="forgotEmail" placeholder="example@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label>নতুন পাসওয়ার্ড সেট করুন</label>
+          <input type="password" id="forgotNewPass" placeholder="নতুন পাসওয়ার্ড" />
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="handleForgotPass()">পাসওয়ার্ড রিসেট করুন</button>
+        <div class="auth-links">
+          <a onclick="switchAuth('login')">লগইন পেজে ফিরে যান</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. USER DASHBOARD SECTION -->
+    <div id="userDashboard" class="hidden">
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="label">মোট ট্রাফিক / ক্লিক</div>
+          <div class="value" id="uTraffic">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">মোট ইনকাম ($)</div>
+          <div class="value" style="color:#34d399;" id="uTotalEarn">$0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">বর্তমান ব্যালেন্স ($)</div>
+          <div class="value" style="color:#60a5fa;" id="uBalance">$0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">মোট উইথড্র ($)</div>
+          <div class="value" style="color:#fbbf24;" id="uWithdrawn">$0.00</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchUserTab('offers', this)">🔥 কাজের অফার ও ট্রাফিক</button>
+        <button class="tab-btn" onclick="switchUserTab('payment', this)">💳 পেমেন্ট সেটআপ ও উইথড্র</button>
+        <button class="tab-btn" onclick="switchUserTab('history', this)">📜 পেমেন্ট হিস্ট্রি</button>
+      </div>
+
+      <!-- Tab 1: Offers & Traffic -->
+      <div id="uTab-offers">
+        <div class="panel">
+          <h3>আপনার ট্রাফিক শেয়ারিং লিংক</h3>
+          <p style="color:var(--muted); font-size:0.88rem;">এই লিংকটি শেয়ার করে ভিজিটর আনুন অথবা নিচের অফারগুলোতে কাজ করে সরাসরি ইনকাম করুন।</p>
+          <div class="ref-box">
+            <input type="text" id="userRefLink" readonly />
+            <button class="btn btn-primary btn-sm" onclick="copyRefLink()">কপি লিংক</button>
+            <button class="btn btn-outline btn-sm" onclick="simulateTrafficClick()">+১ ট্রাফিক টেস্ট</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>উপলব্ধ কাজের অফারসমূহ</h3>
+          <div class="offer-grid" id="userOffersList"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Payment Setup & Withdraw -->
+      <div id="uTab-payment" class="hidden">
+        <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+          <div class="panel">
+            <h3>১. পেমেন্ট মেথড সেটআপ</h3>
+            <div class="form-group">
+              <label>পেমেন্ট মাধ্যম নির্বাচন করুন</label>
+              <select id="payMethod">
+                <option value="bKash">বিকাশ (bKash Personal)</option>
+                <option value="Nagad">নগদ (Nagad Personal)</option>
+                <option value="Rocket">রকেট (Rocket)</option>
+                <option value="Binance">বাইন্যান্স (USDT TRC20 / Pay ID)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>অ্যাকাউন্ট নম্বর / ওয়ালেট আইডি</label>
+              <input type="text" id="payAccount" placeholder="017XXXXXXXX বা Wallet ID" />
+            </div>
+            <button class="btn btn-primary" onclick="savePaymentSetup()">পেমেন্ট সেটআপ সেভ করুন</button>
+          </div>
+
+          <div class="panel">
+            <h3>২. ডলার উইথড্র রিকোয়েস্ট</h3>
+            <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;">সর্বনিম্ন উইথড্র: $2.00 | সেভ করা মাধ্যম: <strong id="savedPayLabel" style="color:#fff;">সেট করা নেই</strong></p>
+            <div class="form-group">
+              <label>উইথড্র পরিমাণ (USD $)</label>
+              <input type="number" step="0.5" min="2" id="withdrawAmount" placeholder="যেমন: 5.00" />
+            </div>
+            <button class="btn btn-success" onclick="requestWithdraw()">উইথড্র রিকোয়েস্ট পাঠান</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Payment History -->
+      <div id="uTab-history" class="hidden">
+        <div class="panel">
+          <h3>আপনার উইথড্র ও পেমেন্ট স্ট্যাটাস</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>তারিখ</th>
+                  <th>মাধ্যম</th>
+                  <th>নম্বর / আইডি</th>
+                  <th>পরিমাণ ($)</th>
+                  <th>স্ট্যাটাস</th>
+                </tr>
+              </thead>
+              <tbody id="userWithdrawTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. ADMIN DASHBOARD SECTION -->
+    <div id="adminDashboard" class="hidden">
+      <div class="alert alert-info">🛡️ অ্যাডমিন প্যানেল চালু আছে — এখান থেকে সকল ইউজারের ট্রাফিক, ইনকাম, অফার এবং পেমেন্ট নিয়ন্ত্রণ করতে পারবেন।</div>
+
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="label">মোট ওয়ার্কার / ইউজার</div>
+          <div class="value" id="aTotalUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">মোট ট্রাফিক</div>
+          <div class="value" id="aTotalTraffic">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">ইউজারদের মোট আয় ($)</div>
+          <div class="value" style="color:#34d399;" id="aTotalEarned">$0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">পেন্ডিং পেমেন্ট রিকোয়েস্ট</div>
+          <div class="value" style="color:#fbbf24;" id="aPendingCount">0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchAdminTab('workers', this)">👥 ইউজার ও ট্রাফিক তালিকা</button>
+        <button class="tab-btn" onclick="switchAdminTab('withdraws', this)">💸 পেমেন্ট রিকোয়েস্ট ম্যানেজ</button>
+        <button class="tab-btn" onclick="switchAdminTab('offers', this)">➕ নতুন অফার যোগ করুন</button>
+        <button class="tab-btn" onclick="switchAdminTab('settings', this)">⚙️ অ্যাডমিন লগইন সেটিংস</button>
+      </div>
+
+      <!-- Admin Tab 1: Workers -->
+      <div id="aTab-workers" class="panel">
+        <h3>সকল ইউজারের কাজ, ট্রাফিক ও ব্যালেন্স ডিটেইলস</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>নাম</th>
+                <th>জিমেইল</th>
+                <th>ট্রাফিক</th>
+                <th>মোট ইনকাম</th>
+                <th>বর্তমান ব্যালেন্স</th>
+                <th>পেমেন্ট মেথড</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Tab 2: Withdraws -->
+      <div id="aTab-withdraws" class="panel hidden">
+        <h3>সকল পেমেন্ট ও উইথড্র রিকোয়েস্ট</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ইউজার জিমেইল</th>
+                <th>মাধ্যম ও নম্বর</th>
+                <th>পরিমাণ ($)</th>
+                <th>তারিখ</th>
+                <th>স্ট্যাটাস</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="adminWithdrawTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Tab 3: Offers -->
+      <div id="aTab-offers" class="panel hidden">
+        <h3>নতুন কাজের অফার তৈরি করুন</h3>
+        <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          <div class="form-group">
+            <label>অফারের শিরোনাম</label>
+            <input type="text" id="newOfferTitle" placeholder="যেমন: অ্যাপ সাইনআপ অফার" />
+          </div>
+          <div class="form-group">
+            <label>অফার লিংক (URL)</label>
+            <input type="url" id="newOfferUrl" placeholder="https://example.com" />
+          </div>
+          <div class="form-group">
+            <label>প্রতি কাজে ইনকাম ($)</label>
+            <input type="number" step="0.1" id="newOfferReward" placeholder="0.50" />
+          </div>
+        </div>
+        <button class="btn btn-success" onclick="addNewOffer()">অফার পাবলিশ করুন</button>
+        <hr style="border-color:var(--border); margin:20px 0;" />
+        <h3>বর্তমান সক্রিয় অফারসমূহ</h3>
+        <div id="adminOffersList"></div>
+      </div>
+
+      <!-- Admin Tab 4: Settings -->
+      <div id="aTab-settings" class="panel hidden">
+        <h3>অ্যাডমিন জিমেইল ও পাসওয়ার্ড পরিবর্তন</h3>
+        <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">এখান থেকে আপনি আপনার নিজের জিমেইল ও পাসওয়ার্ড সেট করে নিতে পারবেন।</p>
+        <div style="max-width:400px;">
+          <div class="form-group">
+            <label>অ্যাডমিন জিমেইল</label>
+            <input type="email" id="setAdminEmail" />
+          </div>
+          <div class="form-group">
+            <label>অ্যাডমিন পাসওয়ার্ড</label>
+            <input type="text" id="setAdminPass" />
+          </div>
+          <button class="btn btn-primary" onclick="updateAdminCreds()">অ্যাডমিন তথ্য আপডেট করুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CORNER ADMIN LOGIN MODAL -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-bottom:6px;">🔐 অ্যাডমিন লগইন</h3>
+      <p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">ডিফল্ট ডেমো: <code>admin@demo.com</code> | <code>Admin@1234</code></p>
+      <div class="form-group">
+        <label>অ্যাডমিন জিমেইল</label>
+        <input type="email" id="adminLoginEmail" placeholder="admin@demo.com" />
+      </div>
+      <div class="form-group">
+        <label>অ্যাডমিন পাসওয়ার্ড</label>
+        <input type="password" id="adminLoginPass" placeholder="••••••••" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <button class="btn btn-outline" onclick="closeAdminModal()">বাতিল</button>
+        <button class="btn btn-warning" onclick="handleAdminLogin()">অ্যাডমিন প্রবেশ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default Data Initialization
+    const DEFAULT_ADMIN = { email: "admin@demo.com", pass: "Admin@1234" };
+    const DEFAULT_OFFERS = [
+      { id: 1, title: "CPA প্রমোশনাল সার্ভে সম্পন্ন করুন", url: "https://example.com/offer1", reward: 0.50, desc: "লিংকে গিয়ে সাধারণ তথ্য পূরণ করে সাবমিট করুন।" },
+      { id: 2, title: "মোবাইল অ্যাপ ইন্সটল ও ওপেন (৩০ সেকেন্ড)", url: "https://example.com/offer2", reward: 0.80, desc: "অ্যাপটি ডাউনলোড করে ৩০ সেকেন্ড চালু রাখুন।" },
+      { id: 3, title: "সোশ্যাল মিডিয়া ট্রাফিক শেয়ার ক্যাম্পেইন", url: "https://example.com/offer3", reward: 0.35, desc: "আপনার গ্রুপ বা পেজে অফার লিংকটি শেয়ার করুন।" }
+    ];
+
+    function getDB(key, fallback) {
+      const data = localStorage.getItem(key);
+      return data ? JSON.parse(data) : fallback;
+    }
+    function setDB(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    if (!localStorage.getItem("tep_admin")) setDB("tep_admin", DEFAULT_ADMIN);
+    if (!localStorage.getItem("tep_offers")) setDB("tep_offers", DEFAULT_OFFERS);
+    if (!localStorage.getItem("tep_users")) setDB("tep_users", []);
+    if (!localStorage.getItem("tep_withdraws")) setDB("tep_withdraws", []);
+
+    let currentUserEmail = sessionStorage.getItem("tep_current_user") || null;
+    let isAdminLogged = sessionStorage.getItem("tep_is_admin") === "true";
+
+    function showAlert(msg, type = "info") {
+      const el = document.getElementById("globalAlert");
+      el.className = "alert alert-" + type;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4000);
+    }
+
+    function switchAuth(mode) {
+      document.getElementById("loginBox").classList.toggle("hidden", mode !== "login");
+      document.getElementById("signupBox").classList.toggle("hidden", mode !== "signup");
+      document.getElementById("forgotBox").classList.toggle("hidden", mode !== "forgot");
+    }
+
+    // Signup
+    function handleSignup() {
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("regPass").value.trim();
+      if (!name || !email || !pass) return showAlert("সবগুলো ঘর পূরণ করুন।", "danger");
+
+      const users = getDB("tep_users", []);
+      if (users.find(u => u.email === email)) return showAlert("এই জিমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে।", "danger");
+
+      users.push({
+        name, email, pass,
+        traffic: 0, totalEarned: 0, balance: 0, withdrawn: 0,
+        payMethod: "", payAccount: ""
+      });
+      setDB("tep_users", users);
+      showAlert("অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! এখন লগইন করুন।", "success");
+      switchAuth("login");
+    }
+
+    // User Login
+    function handleUserLogin() {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value.trim();
+      const users = getDB("tep_users", []);
+      const user = users.find(u => u.email === email && u.pass === pass);
+      if (!user) return showAlert("জিমেইল বা পাসওয়ার্ড সঠিক নয়!", "danger");
+
+      currentUserEmail = email;
+      isAdminLogged = false;
+      sessionStorage.setItem("tep_current_user", email);
+      sessionStorage.removeItem("tep_is_admin");
+      renderApp();
+    }
+
+    // Forgot Password
+    function handleForgotPass() {
+      const email = document.getElementById("forgotEmail").value.trim().toLowerCase();
+      const newPass = document.getElementById("forgotNewPass").value.trim();
+      if (!email || !newPass) return showAlert("জিমেইল এবং নতুন পাসওয়ার্ড দিন।", "danger");
+
+      const users = getDB("tep_users", []);
+      const idx = users.findIndex(u => u.email === email);
+      if (idx === -1) return showAlert("এই জিমেইলটি খুঁজে পাওয়া যায়নি।", "danger");
+
+      users[idx].pass = newPass;
+      setDB("tep_users", users);
+      showAlert("পাসওয়ার্ড পরিবর্তন সফল হয়েছে! নতুন পাসওয়ার্ড দিয়ে লগইন করুন।", "success");
+      switchAuth("login");
+    }
+
+    // Admin Modal & Login
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.add("show");
+    }
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.remove("show");
+    }
+    function handleAdminLogin() {
+      const email = document.getElementById("adminLoginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("adminLoginPass").value.trim();
+      const admin = getDB("tep_admin", DEFAULT_ADMIN);
+
+      if (email === admin.email.toLowerCase() && pass === admin.pass) {
+        isAdminLogged = true;
+        currentUserEmail = null;
+        sessionStorage.setItem("tep_is_admin", "true");
+        sessionStorage.removeItem("tep_current_user");
+        closeAdminModal();
+        renderApp();
+        showAlert("অ্যাডমিন প্যানেলে স্বাগতম!", "success");
+      } else {
+        showAlert("অ্যাডমিন জিমেইল বা পাসওয়ার্ড ভুল হয়েছে!", "danger");
+      }
+    }
+
+    function logoutAll() {
+      currentUserEmail = null;
+      isAdminLogged = false;
+      sessionStorage.clear();
+      renderApp();
+    }
+
+    // User Actions
+    function switchUserTab(tab, btn) {
+      ["offers", "payment", "history"].forEach(t => {
+        document.getElementById("uTab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll("#userDashboard .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function completeOffer(offerId) {
+      const offers = getDB("tep_offers", []);
+      const offer = offers.find(o => o.id === offerId);
+      if (!offer) return;
+
+      window.open(offer.url, "_blank");
+      const users = getDB("tep_users", []);
+      const idx = users.findIndex(u => u.email === currentUserEmail);
+      if (idx !== -1) {
+        users[idx].traffic += 1;
+        users[idx].totalEarned = +(users[idx].totalEarned + offer.reward).toFixed(2);
+        users[idx].balance = +(users[idx].balance + offer.reward).toFixed(2);
+        setDB("tep_users", users);
+        renderUserDashboard();
+        showAlert(`অফার সম্পন্ন! আপনার ব্যালেন্সে $${offer.reward.toFixed(2)} যোগ হয়েছে।`, "success");
+      }
+    }
+
+    function simulateTrafficClick() {
+      const users = getDB("tep_users", []);
+      const idx = users.findIndex(u => u.email === currentUserEmail);
+      if (idx !== -1) {
+        users[idx].traffic += 1;
+        users[idx].totalEarned = +(users[idx].totalEarned + 0.05).toFixed(2);
+        users[idx].balance = +(users[idx].balance + 0.05).toFixed(2);
+        setDB("tep_users", users);
+        renderUserDashboard();
+        showAlert("+১ ট্রাফিক ভিজিট রেকর্ড হয়েছে (+$0.05)", "info");
+      }
+    }
+
+    function copyRefLink() {
+      const inp = document.getElementById("userRefLink");
+      inp.select();
+      navigator.clipboard.writeText(inp.value);
+      showAlert("ট্রাফিক লিংক কপি হয়েছে!", "success");
+    }
+
+    function savePaymentSetup() {
+      const method = document.getElementById("payMethod").value;
+      const account = document.getElementById("payAccount").value.trim();
+      if (!account) return showAlert("পেমেন্ট নম্বর বা ওয়ালেট আইডি লিখুন।", "danger");
+
+      const users = getDB("tep_users", []);
+      const idx = users.findIndex(u => u.email === currentUserEmail);
+      if (idx !== -1) {
+        users[idx].payMethod = method;
+        users[idx].payAccount = account;
+        setDB("tep_users", users);
+        renderUserDashboard();
+        showAlert("পেমেন্ট সেটআপ সংরক্ষণ করা হয়েছে!", "success");
+      }
+    }
+
+    function requestWithdraw() {
+      const amount = parseFloat(document.getElementById("withdrawAmount").value);
+      const users = getDB("tep_users", []);
+      const idx = users.findIndex(u => u.email === currentUserEmail);
+      const user = users[idx];
+
+      if (!user.payMethod || !user.payAccount) return showAlert("আগে বাম পাশ থেকে পেমেন্ট মেথড সেটআপ করুন।", "danger");
+      if (isNaN(amount) || amount < 2) return showAlert("সর্বনিম্ন উইথড্র পরিমাণ $2.00।", "danger");
+      if (amount > user.balance) return showAlert("আপনার ব্যালেন্সে পর্যাপ্ত ডলার নেই।", "danger");
+
+      user.balance = +(user.balance - amount).toFixed(2);
+      setDB("tep_users", users);
+
+      const withdraws = getDB("tep_withdraws", []);
+      withdraws.unshift({
+        id: Date.now(),
+        email: user.email,
+        method: user.payMethod,
+        account: user.payAccount,
+        amount: amount,
+        date: new Date().toLocaleDateString("bn-BD"),
+        status: "Pending"
+      });
+      setDB("tep_withdraws", withdraws);
+      document.getElementById("withdrawAmount").value = "";
+      renderUserDashboard();
+      showAlert(`$${amount.toFixed(2)} উইথড্র রিকোয়েস্ট পাঠানো হয়েছে! অ্যাডমিন অ্যাপ্রুভ করলে পেমেন্ট পাবেন।`, "success");
+    }
+
+    // Admin Actions
+    function switchAdminTab(tab, btn) {
+      ["workers", "withdraws", "offers", "settings"].forEach(t => {
+        document.getElementById("aTab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll("#adminDashboard .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function updateWithdrawStatus(id, newStatus) {
+      const withdraws = getDB("tep_withdraws", []);
+      const wIdx = withdraws.findIndex(w => w.id === id);
+      if (wIdx === -1) return;
+
+      const w = withdraws[wIdx];
+      if (w.status !== "Pending") return;
+      w.status = newStatus;
+      setDB("tep_withdraws", withdraws);
+
+      const users = getDB("tep_users", []);
+      const uIdx = users.findIndex(u => u.email === w.email);
+      if (uIdx !== -1) {
+        if (newStatus === "Paid") {
+          users[uIdx].withdrawn = +(users[uIdx].withdrawn + w.amount).toFixed(2);
+        } else if (newStatus === "Rejected") {
+          users[uIdx].balance = +(users[uIdx].balance + w.amount).toFixed(2);
+        }
+        setDB("tep_users", users);
+      }
+      renderAdminDashboard();
+      showAlert(`পেমেন্ট স্ট্যাটাস '${newStatus}' করা হয়েছে।`, "success");
+    }
+
+    function addNewOffer() {
+      const title = document.getElementById("newOfferTitle").value.trim();
+      const url = document.getElementById("newOfferUrl").value.trim();
+      const reward = parseFloat(document.getElementById("newOfferReward").value);
+      if (!title || !url || isNaN(reward) || reward <= 0) return showAlert("সঠিক অফার তথ্য দিন।", "danger");
+
+      const offers = getDB("tep_offers", []);
+      offers.unshift({ id: Date.now(), title, url, reward, desc: "অ্যাডমিন কর্তৃক যুক্ত নতুন অফার।" });
+      setDB("tep_offers", offers);
+      document.getElementById("newOfferTitle").value = "";
+      document.getElementById("newOfferUrl").value = "";
+      document.getElementById("newOfferReward").value = "";
+      renderAdminDashboard();
+      showAlert("নতুন অফার যোগ করা হয়েছে!", "success");
+    }
+
+    function deleteOffer(id) {
+      const offers = getDB("tep_offers", []).filter(o => o.id !== id);
+      setDB("tep_offers", offers);
+      renderAdminDashboard();
+    }
+
+    function updateAdminCreds() {
+      const email = document.getElementById("setAdminEmail").value.trim();
+      const pass = document.getElementById("setAdminPass").value.trim();
+      if (!email || !pass) return showAlert("জিমেইল ও পাসওয়ার্ড খালি রাখা যাবে না।", "danger");
+      setDB("tep_admin", { email, pass });
+      showAlert("অ্যাডমিন লগইন তথ্য সফলভাবে আপডেট হয়েছে!", "success");
+    }
+
+    // Render Functions
+    function renderUserDashboard() {
+      const users = getDB("tep_users", []);
+      const user = users.find(u => u.email === currentUserEmail);
+      if (!user) return logoutAll();
+
+      document.getElementById("navUserEmail").textContent = user.email;
+      document.getElementById("uTraffic").textContent = user.traffic;
+      document.getElementById("uTotalEarn").textContent = "$" + user.totalEarned.toFixed(2);
+      document.getElementById("uBalance").textContent = "$" + user.balance.toFixed(2);
+      document.getElementById("uWithdrawn").textContent = "$" + user.withdrawn.toFixed(2);
+
+      const baseUrl = window.location.href.split("?")[0];
+      document.getElementById("userRefLink").value = `${baseUrl}?ref=${encodeURIComponent(user.email)}`;
+
+      if (user.payMethod && user.payAccount) {
+        document.getElementById("payMethod").value = user.payMethod;
+        document.getElementById("payAccount").value = user.payAccount;
+        document.getElementById("savedPayLabel").textContent = `${user.payMethod} (${user.payAccount})`;
+      }
+
+      // Render Offers
+      const offers = getDB("tep_offers", []);
+      document.getElementById("userOffersList").innerHTML = offers.map(o => `
+        <div class="offer-card">
+          <div>
+            <span class="offer-badge">আয়: $${o.reward.toFixed(2)}</span>
+            <h4 style="margin-bottom:6px;">${o.title}</h4>
+            <p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">${o.desc}</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="completeOffer(${o.id})">কাজ শুরু করুন ও আয় করুন ↗</button>
+        </div>
+      `).join("");
+
+      // Render Withdraw History
+      const withdraws = getDB("tep_withdraws", []).filter(w => w.email === user.email);
+      document.getElementById("userWithdrawTable").innerHTML = withdraws.length
+        ? withdraws.map(w => `
+          <tr>
+            <td>${w.date}</td>
+            <td>${w.method}</td>
+            <td>${w.account}</td>
+            <td>$${w.amount.toFixed(2)}</td>
+            <td class="status-${w.status.toLowerCase()}">${w.status}</td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="5" style="text-align:center; color:var(--muted);">এখনো কোনো উইথড্র করা হয়নি।</td></tr>`;
+    }
+
+    function renderAdminDashboard() {
+      const users = getDB("tep_users", []);
+      const withdraws = getDB("tep_withdraws", []);
+      const offers = getDB("tep_offers", []);
+      const admin = getDB("tep_admin", DEFAULT_ADMIN);
+
+      document.getElementById("navUserEmail").textContent = "Admin: " + admin.email;
+      document.getElementById("aTotalUsers").textContent = users.length;
+      document.getElementById("aTotalTraffic").textContent = users.reduce((s, u) => s + u.traffic, 0);
+      document.getElementById("aTotalEarned").textContent = "$" + users.reduce((s, u) => s + u.totalEarned, 0).toFixed(2);
+      document.getElementById("aPendingCount").textContent = withdraws.filter(w => w.status === "Pending").length;
+
+      document.getElementById("adminUsersTable").innerHTML = users.length
+        ? users.map(u => `
+          <tr>
+            <td>${u.name}</td>
+            <td>${u.email}</td>
+            <td>${u.traffic}</td>
+            <td>$${u.totalEarned.toFixed(2)}</td>
+            <td>$${u.balance.toFixed(2)}</td>
+            <td>${u.payMethod ? u.payMethod + " (" + u.payAccount + ")" : "সেট করা নেই"}</td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">কোনো ইউজার নেই।</td></tr>`;
+
+      document.getElementById("adminWithdrawTable").innerHTML = withdraws.length
+        ? withdraws.map(w => `
+          <tr>
+            <td>${w.email}</td>
+            <td>${w.method} - ${w.account}</td>
+            <td>$${w.amount.toFixed(2)}</td>
+            <td>${w.date}</td>
+            <td class="status-${w.status.toLowerCase()}">${w.status}</td>
+            <td>
+              ${w.status === "Pending" ? `
+                <button class="btn btn-success btn-sm" onclick="updateWithdrawStatus(${w.id}, 'Paid')">Paid</button>
+                <button class="btn btn-danger btn-sm" onclick="updateWithdrawStatus(${w.id}, 'Rejected')">Reject</button>
+              ` : "—"}
+            </td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">কোনো পেমেন্ট রিকোয়েস্ট নেই।</td></tr>`;
+
+      document.getElementById("adminOffersList").innerHTML = offers.map(o => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--card-2); border-radius:8px; margin-bottom:8px;">
+          <div><strong>${o.title}</strong> — <span style="color:#34d399;">$${o.reward.toFixed(2)}</span> <small style="color:var(--muted);">(${o.url})</small></div>
+          <button class="btn btn-danger btn-sm" onclick="deleteOffer(${o.id})">মুছুন</button>
+        </div>
+      `).join("");
+
+      document.getElementById("setAdminEmail").value = admin.email;
+      document.getElementById("setAdminPass").value = admin.pass;
+    }
+
+    function renderApp() {
+      const authSec = document.getElementById("authSection");
+      const userDash = document.getElementById("userDashboard");
+      const adminDash = document.getElementById("adminDashboard");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const cornerAdminBtn = document.getElementById("cornerAdminBtn");
+
+      authSec.classList.add("hidden");
+      userDash.classList.add("hidden");
+      adminDash.classList.add("hidden");
+
+      if (isAdminLogged) {
+        adminDash.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        cornerAdminBtn.classList.add("hidden");
+        renderAdminDashboard();
+      } else if (currentUserEmail) {
+        userDash.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        cornerAdminBtn.classList.remove("hidden");
+        renderUserDashboard();
+      } else {
+        authSec.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
+        cornerAdminBtn.classList.remove("hidden");
+        document.getElementById("navUserEmail").textContent = "";
+      }
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
